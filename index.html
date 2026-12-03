@@ -1336,7 +1336,8 @@
     const targetDate = new Date("2027-02-06T17:30:00+02:00").getTime();
     const timeIds = ["days", "hours", "minutes", "seconds"];
     const googleScriptUrl = "https://script.google.com/macros/s/AKfycbzj9R0w6lOWfPFQEYOw-YUH_nWbDlVGUmQP506n-RZXvZNvER95s1qkMQNkEJixGNYp/exec";
-function openInvitation() {
+    function openInvitation() {
+      if (intro.classList.contains("opening") || intro.classList.contains("is-open")) return;
       intro.classList.add("opening");
       window.setTimeout(() => {
         intro.classList.add("is-open");
@@ -1393,7 +1394,7 @@ function openInvitation() {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        JSON.stringify({
+        body: JSON.stringify({
           nume: payload.name,
           raspuns: payload.attendance,
           persoane: payload.count,
@@ -1405,14 +1406,19 @@ function openInvitation() {
 
     document.getElementById("rsvpForm").addEventListener("submit", async (event) => {
       event.preventDefault();
+      const form = event.currentTarget;
+      if (form.dataset.submitting === "true" || form.classList.contains("is-submitted")) return;
+      form.dataset.submitting = "true";
       const name = document.getElementById("guestName").value.trim();
       const attendance = document.getElementById("attendance").value;
       const count = document.getElementById("guestCount").value;
       const payload = { name, attendance, count };
       const result = document.getElementById("result");
-      const submitButton = event.submitter;
-      submitButton.disabled = true;
-      submitButton.textContent = "Se trimite…";
+      const submitButton = form.querySelector(".form-submit");
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Se trimite…";
+      }
 
       let sentToSheet = false;
       try {
@@ -1429,8 +1435,8 @@ function openInvitation() {
         : "Formularul este pregătit, dar încă nu este conectat la Google Sheets.";
       result.innerHTML = buildResultCard(attendance, name) + `<p class="notice">${status}</p>`;
       result.classList.add("is-visible");
-      event.currentTarget.classList.add("is-submitted");
-      Array.from(event.currentTarget.elements).forEach((field) => {
+      form.classList.add("is-submitted");
+      Array.from(form.elements).forEach((field) => {
         field.disabled = true;
       });
       result.scrollIntoView({ behavior: "smooth", block: "center" });
