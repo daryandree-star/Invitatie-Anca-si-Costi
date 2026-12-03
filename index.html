@@ -1335,7 +1335,7 @@
     const openSeal = document.getElementById("openSeal");
     const targetDate = new Date("2027-02-06T17:30:00+02:00").getTime();
     const timeIds = ["days", "hours", "minutes", "seconds"];
-    const googleScriptUrl = "https://script.google.com/macros/s/AKfycbygnw__HdbblKfOLmvAXYeeFg4OhNddyEfi6Xx-3S6WItGOqNEWiN8yV7ibMqP12wNb/exec";
+    const googleScriptUrl = "https://script.google.com/macros/s/AKfycbydzCBmNMyycvTMZ2qS2kuZ5N25Say_x_yCaEjTQAA9f_H75xL9KgGZHjhIAfCHuVjr/exec";
 function openInvitation() {
       intro.classList.add("opening");
       window.setTimeout(() => {
@@ -1393,7 +1393,12 @@ function openInvitation() {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        JSON.stringify({
+          nume: payload.name,
+          raspuns: payload.attendance,
+          persoane: payload.count,
+          data: new Date().toLocaleString("ro-RO")
+        })
       });
       return true;
     }
